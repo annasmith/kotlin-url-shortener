@@ -1,0 +1,29 @@
+services:
+  api:
+    build: ./backend
+    volumes:
+      - db-data:/data
+    ports:
+      - 8080:8080
+    develop:
+      watch:
+        - action: rebuild
+          path: ./backend/src
+          target: /app/src/
+  frontend:
+    build: ./frontend
+    command: npm run dev
+    depends_on:
+      - api
+    ports:
+      - 3000:3000
+    develop:
+      watch:
+        - action: sync
+          path: ./frontend
+          target: /app
+        - action: rebuild
+          path: ./frontend/package.json
+
+volumes:
+  db-data:

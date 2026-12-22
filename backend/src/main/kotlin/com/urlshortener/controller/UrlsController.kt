@@ -1,6 +1,7 @@
 package com.urlshortener.controller
 
 import com.urlshortener.model.ShortenUrlRequest
+import com.urlshortener.model.ShortenUrlResponse
 import com.urlshortener.model.UrlListItem
 import com.urlshortener.service.UrlShortenerService
 import jakarta.servlet.http.HttpServletRequest
@@ -22,8 +23,10 @@ class UrlsController(private val service: UrlShortenerService) {
     fun shorten(
         @Valid @RequestBody request: ShortenUrlRequest,
         requestContext: HttpServletRequest,
-    ): ResponseEntity<Void> {
-        return ResponseEntity.ok().build()
+    ): ResponseEntity<ShortenUrlResponse> {
+        val baseUrl = getBaseUrl(requestContext)
+        val newAlias = service.shorten(request, baseUrl)
+        return ResponseEntity.status(HttpStatus.CREATED).body(newAlias)
     }
 
     @GetMapping("/urls")
