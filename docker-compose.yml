@@ -24,6 +24,9 @@ services:
           target: /app
         - action: rebuild
           path: ./frontend/package.json
+        - action: sync+restart
+          path: ./frontend/views
+          target: /app
 
 volumes:
   db-data:
