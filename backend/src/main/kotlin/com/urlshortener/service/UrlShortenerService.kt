@@ -38,12 +38,10 @@ class UrlShortenerService(private val repository: ShortenedUrlRepository) {
     fun getAll(baseUrl: String): List<UrlListItem> = repository.findAll(baseUrl)
 
     fun delete(alias: String): Boolean {
-        // TODO: Investigate odd delete behavior reported by clients.
-        val fullUrl = repository.findFullUrlByAlias(alias) ?: return false
-
-        repository.save("$alias-deleted", fullUrl, Instant.now())
-        repository.deleteByAlias("$alias-deleted")
-        return true
+        if (!repository.existsByAlias(alias)) {
+            return false
+        }
+        return repository.deleteByAlias(alias)
     }
 
     companion object {

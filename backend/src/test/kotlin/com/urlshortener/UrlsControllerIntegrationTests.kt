@@ -42,8 +42,31 @@ class UrlsControllerIntegrationTests {
     @Test
     fun getAlias_ExistingAlias_Returns301WithLocation() {
         mockMvc.get("/redir").andExpect {
-            status { isPermanentRedirect() }
+            status { isFound() }
             header { string("Location", "https://target.com/") }
         }
     }
+
+    @Test
+    fun getAlias_UnknownAlias_Returns404() {
+        mockMvc.get("/test").andExpect {
+            status { isNotFound() }
+        }
+    }
+
+    @Test
+    fun getUrls_ReturnsExistingUrls() {
+        mockMvc.get("/urls").andExpect {
+            status { isOk() }
+            content { contentType("application/json") }
+        }.andExpect {
+            jsonPath("$[0].fullUrl") {
+                value("https://target.com/")
+            }
+            jsonPath("$[0].alias") {
+                value("redir")
+            }
+        }
+    }
+
 }

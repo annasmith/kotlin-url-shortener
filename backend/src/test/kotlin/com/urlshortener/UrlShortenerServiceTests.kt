@@ -5,7 +5,9 @@ import com.urlshortener.repository.ShortenedUrlRepository
 import com.urlshortener.service.UrlShortenerService
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.jdbc.core.JdbcTemplate
@@ -48,12 +50,37 @@ class UrlShortenerServiceTests {
 
     @Test
     fun getFullUrl_ReturnsExistingUrl() {
-        val request = ShortenUrlRequest(fullUrl = "https://example.com", customAlias = "example")
+        val request = ShortenUrlRequest(fullUrl = "https://example.com/very/long/path", customAlias = "example")
         service.shorten(request, BASE_URL)
 
         val fullUrl = CompletableFuture.supplyAsync { service.getFullUrl("example") }.get()
 
-        assertEquals("https://example.com", fullUrl)
+        assertEquals("https://example.com/very/long/path", fullUrl)
+    }
+
+    @Test
+    fun getFullUrl_ReturnsNullForUnknownAlias() {
+        val fullUrl = CompletableFuture.supplyAsync { service.getFullUrl("example") }.get()
+
+        assertNull(fullUrl)
+    }
+
+    @Test
+    fun deleteAlias_deletesAlias() {
+        val request = ShortenUrlRequest(fullUrl = "https://example.com", customAlias = "example")
+        service.shorten(request, BASE_URL)
+
+        val success = CompletableFuture.supplyAsync { service.delete("example") }.get()
+        assertTrue(success)
+        
+        val fullUrl = CompletableFuture.supplyAsync { service.getFullUrl("example") }.get()
+        assertNull(fullUrl)
+    }
+
+    @Test
+    fun deleteAlias_falseIfNotDeleted() {
+        val success = CompletableFuture.supplyAsync { service.delete("example") }.get()
+        assertFalse(success)
     }
 
     companion object {
