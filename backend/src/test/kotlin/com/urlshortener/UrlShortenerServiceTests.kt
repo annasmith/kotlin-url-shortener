@@ -3,16 +3,16 @@ package com.urlshortener
 import com.urlshortener.model.ShortenUrlRequest
 import com.urlshortener.repository.ShortenedUrlRepository
 import com.urlshortener.service.UrlShortenerService
+import java.util.concurrent.CompletableFuture
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.datasource.SingleConnectionDataSource
-import java.util.concurrent.CompletableFuture
 
 class UrlShortenerServiceTests {
 
@@ -34,6 +34,9 @@ class UrlShortenerServiceTests {
         val response = service.shorten(request, BASE_URL)
 
         assertNotNull(response.alias)
+        assertEquals(response.alias.length, 7)
+        assertTrue(response.alias.matches(Regex("^[A-Za-z0-9]+$")))
+
         assertEquals("https://example.com/test", response.fullUrl)
         assertTrue(response.shortUrl.startsWith("$BASE_URL/"))
     }
@@ -72,7 +75,7 @@ class UrlShortenerServiceTests {
 
         val success = CompletableFuture.supplyAsync { service.delete("example") }.get()
         assertTrue(success)
-        
+
         val fullUrl = CompletableFuture.supplyAsync { service.getFullUrl("example") }.get()
         assertNull(fullUrl)
     }

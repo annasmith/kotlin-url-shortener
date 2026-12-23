@@ -4,29 +4,23 @@ import com.urlshortener.model.ShortenUrlRequest
 import com.urlshortener.model.ShortenUrlResponse
 import com.urlshortener.model.UrlListItem
 import com.urlshortener.repository.ShortenedUrlRepository
-import org.springframework.stereotype.Service
 import java.net.URI
 import java.net.URISyntaxException
 import java.time.Instant
+import org.springframework.stereotype.Service
 
 @Service
 class UrlShortenerService(private val repository: ShortenedUrlRepository) {
 
     fun shorten(request: ShortenUrlRequest, baseUrl: String): ShortenUrlResponse {
         val fullUrl = normalizeUrl(request.fullUrl)
-        val alias = if (request.customAlias.isNullOrBlank()) {
-            generateAlias()
-        } else {
-            request.customAlias.trim()
-        }
+        val alias = if (request.customAlias.isNullOrBlank()) generateAlias() else request.customAlias.trim()        
 
         require(isValidAlias(alias)) {
             "Alias may only contain letters, numbers, and hyphens (2–64 characters)."
         }
 
-        check(!repository.existsByAlias(alias)) {
-            "The alias '$alias' is already taken."
-        }
+        check(!repository.existsByAlias(alias)) { "The alias '$alias' is already taken." }
 
         repository.save(alias, fullUrl, Instant.now())
 
@@ -49,8 +43,7 @@ class UrlShortenerService(private val repository: ShortenedUrlRepository) {
         private const val GENERATED_ALIAS_LENGTH = 7
 
         private fun generateAlias(): String {
-            // TODO: Implement alias generation.
-            return ""
+            return List(GENERATED_ALIAS_LENGTH) { ALIAS_CHARS.toCharArray().random() }.joinToString("")
         }
 
         private fun isValidAlias(alias: String?): Boolean {
