@@ -1,24 +1,38 @@
 ## Coding Assessment Tasks
 
 ### Intro
-This is a URL shortener that has been created by a junior engineer. Your task is to review the solution, check that it works, and find any errors they may have made, as well as complete the fixes and TODOs listed below.
+This is a URL shortener based on [code-exercise-kotlin-incomplete](https://github.com/tpximpact/code-exercise-kotlin-incomplete-public)
 
-This solution has been pre-seeded with data in the database already.
 
-Note that these are not necessarily in the order you will need to address them.
-
-### Fixes
-
-- **Fix Delete Behavior:** The client has reported strange behavior when clicking on delete on a URL. Investigate and fix the issue.
-- **Generate Alias:** Implement the `generateAlias` function.
-- **UI Implementation:** Build out the UI to display the URLs on the main page.
+### Completed Fixes
+- Fixed Delete Behavior
+- Generate Alias now generates a random string if an alias isn't passed in the api call
+- Added a table to display the urls on the main page
+- Added pagination to the urls table and sorted the table by the creation date
 
 ### TODO
+These fixes were out of scope for this task, but would be necessary to consider before deploying
 
-- Add paging for retrieval of the URLs.
-- Sort URLs by their creation date.
-- Create the Docker commands to run the solution.
-- Replace this README with an appropriate one.
+  #### Performance / Monitoring
+  - Migrate to a client/server relational database instead of using SQLite
+  - Add monitoring, error logging and analytics
+  - Add rate limiting on API requests and implement caching
+  - If large numbers of mappings are expected, change pagination method to not use OFFSET
+ 
+  #### Security
+  - Update to latest versions and add dependency checking
+  - Consider adding authentication before users can create or delete aliases and only allow them to list and delete aliases they have created
+  - Auditing - make sure that records are kept of mapping creation and deletion so previous mappings on an alias can be investigated
+  - Add some verification of the destination link to make sure that it is not on a security blacklist  or contains objectional content
+
+  ### Testing
+  - Improve test coverage
+  - Add CI/CD pipelines to automatically run tests and linting
+  - Add end to end tests to check the integration of the frontend and API
+
+  ### Usability
+  - Add the ability to filter mappings table by alias and destination url
+  - Allow users to specify the sorting method
 
 ---
 
@@ -79,18 +93,27 @@ Express forwards the browser's host to the API in `X-Forwarded-Host` / `X-Forwar
 
 Returns `400` if the URL is invalid, the alias is malformed, or the alias is already taken.
 
-### GET /urls
+### GET /urls?page=1&size=20
 
 ```json
 // Response 200
-[
-  {
-    "alias": "my-alias",
-    "fullUrl": "https://example.com/very/long/path",
-    "shortUrl": "http://localhost:3000/my-alias"
-  }
-]
+{ 
+  urls: [
+    {
+      "alias": "my-alias",
+      "fullUrl": "https://example.com/very/long/path",
+      "shortUrl": "http://localhost:3000/my-alias"
+    }
+    ...
+  ]
+  currentPage: 1,
+  totalPages: 8,
+  totalItems: 76,
+  pageSize: 20,
+  last: false,
+}
 ```
+Returns `400` if the page or size parameters are not positive integers.
 
 ### GET /{alias}
 
@@ -101,6 +124,16 @@ Returns `302 Redirect` to the full URL, or `404` if the alias doesn't exist.
 Returns `204 No Content` on success, `404` if alias not found.
 
 ---
+
+## Running locally (with Docker)
+
+To run the docker compose file for local development you will need to run the following in the main directory
+
+```bash
+docker compose watch
+```
+
+This will listen for code changes and update the servers. The API server can sometimes take some time to rebuild on changes so check the terminal to make sure it has finished.
 
 ## Running locally (without Docker)
 
@@ -127,7 +160,7 @@ Tests: `./gradlew test` (backend) and `npm test` (frontend).
 
 **Alias validation** - Aliases must be 2-64 characters, containing only letters, numbers, and hyphens. This mirrors typical URL shortener conventions and avoids characters that are awkward in URLs.
 
-**Random alias generation** - 
+**Random alias generation** - Generated aliases are 7 characters long and only contain letters or numbers
 
 **Error handling** - Invalid input and domain errors are translated into JSON error responses like `{ "error": "..." }`. The frontend shows these in a GOV.UK error summary.
 
