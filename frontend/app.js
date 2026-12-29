@@ -3,6 +3,7 @@ const express = require('express');
 const nunjucks = require('nunjucks');
 const { api } = require('./src/services/apiClient');
 const { validateShortenForm } = require('./src/validation');
+const { formatPagination } = require('./src/formatPagination');
 
 const app = express();
 
@@ -30,19 +31,24 @@ function forwardedFor(req) {
 }
 
 async function renderIndex(req, res, view = {}) {
+  const page = parseInt(req.query.page, 10) || 1;
+  const size = parseInt(req.query.size, 10) || 20;
+
   let urls = [];
   let error = view.error;
   try {
-    urls = await api.listAll(forwardedFor(req));
+    urls = await api.listAll({ page, size }, forwardedFor(req));
   } catch (e) {
     error = error || e.message || 'Failed to load URLs.';
   }
-  res.render('index.njk', { urls, form: {}, ...view, error });
+  const pagination = formatPagination(urls, req.query)
+  res.render('index.njk', { urls: urls, pagination: pagination, form: {}, ...view, error });
 }
 
 // --- Routes ---
 
 app.get('/', async (req, res) => {
+
   await renderIndex(req, res);
 });
 

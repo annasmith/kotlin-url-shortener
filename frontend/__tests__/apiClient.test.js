@@ -46,6 +46,18 @@ describe('api service', () => {
     expect(fetch).toHaveBeenCalledWith(`${API_BASE}/urls`, expect.anything());
   });
 
+  it('listAll forwards pagination parameters GET to /urls', async () => {
+    jest.spyOn(global, 'fetch').mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => [],
+    });
+
+    await api.listAll({ size: 10, page: 1 });
+
+    expect(fetch).toHaveBeenCalledWith(`${API_BASE}/urls?page=1&size=10`, expect.anything());
+  });
+
   it('delete sends DELETE to /{alias}', async () => {
     jest.spyOn(global, 'fetch').mockResolvedValue({
       ok: true,

@@ -1,11 +1,13 @@
 package com.urlshortener.repository
 
 import com.urlshortener.model.UrlListItem
+import com.urlshortener.model.UrlPagedResponse
 import jakarta.annotation.PostConstruct
+import java.time.Instant
+import kotlin.math.ceil
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.core.RowMapper
 import org.springframework.stereotype.Repository
-import java.time.Instant
 
 @Repository
 class ShortenedUrlRepository(private val jdbc: JdbcTemplate) {
@@ -45,8 +47,24 @@ class ShortenedUrlRepository(private val jdbc: JdbcTemplate) {
             alias,
         ).firstOrNull()
 
-    fun findAll(baseUrl: String): List<UrlListItem> =
-        jdbc.query("SELECT alias, full_url FROM shortened_urls", urlListItemMapper(baseUrl))
+    fun findAll(baseUrl: String, page: Int, size: Int): UrlPagedResponse {
+        val offset = (page - 1) * size
+
+        val list = jdbc.query("SELECT alias, full_url FROM shortened_urls ORDER BY created_at DESC LIMIT ? OFFSET ?", urlListItemMapper(baseUrl), size, offset)
+        val totalCount = jdbc.queryForObject("SELECT COUNT(*) FROM shortened_urls", Int::class.java)
+        val total = totalCount ?: 0
+        val totalPages = ceil(total / size.toDouble()).toInt()
+        val last = page >= totalPages
+
+        return UrlPagedResponse(
+            urls = list,
+            currentPage = page,
+            totalPages = totalPages,
+            totalItems = total,
+            pageSize = size,
+            last = last
+        )
+    }
 
     fun deleteByAlias(alias: String): Boolean {
         val rows = jdbc.update("DELETE FROM shortened_urls WHERE alias = ?", alias)

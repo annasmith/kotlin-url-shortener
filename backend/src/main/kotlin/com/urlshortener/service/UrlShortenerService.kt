@@ -3,6 +3,7 @@ package com.urlshortener.service
 import com.urlshortener.model.ShortenUrlRequest
 import com.urlshortener.model.ShortenUrlResponse
 import com.urlshortener.model.UrlListItem
+import com.urlshortener.model.UrlPagedResponse
 import com.urlshortener.repository.ShortenedUrlRepository
 import java.net.URI
 import java.net.URISyntaxException
@@ -29,7 +30,16 @@ class UrlShortenerService(private val repository: ShortenedUrlRepository) {
 
     fun getFullUrl(alias: String): String? = repository.findFullUrlByAlias(alias)
 
-    fun getAll(baseUrl: String): List<UrlListItem> = repository.findAll(baseUrl)
+    fun getAll(baseUrl: String, page: Int, size: Int): UrlPagedResponse {
+        require(page > 0) {
+            "The page number can't be less than 1"
+        }
+        require(size > 0) {
+            "Size must be a positive number"
+        }
+
+        return repository.findAll(baseUrl, page, size)
+    }
 
     fun delete(alias: String): Boolean {
         if (!repository.existsByAlias(alias)) {

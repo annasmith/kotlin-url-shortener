@@ -1,33 +1,36 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/pagination/macro.njk" import govukPagination %}
 
-{% macro urlTable(urls=[]) %}
+{% macro urlTable(urls={}, pagination={}) %}
 
-  {% if urls.length > 0 %}
-
-  <table class="govuk-table">
-    <thead class="govuk-table__head">
-      <tr class="govuk-table__row">
-        <th scope="col" class="govuk-table__header">Alias</th>
-        <th scope="col" class="govuk-table__header">Destination URL</th>
-        <th scope="col" class="govuk-table__header"></th>
-      </tr>
-    </thead>
-    <tbody class="govuk-table__body">
-     {% for url in urls %}
-      <tr class="govuk-table__row">
-        <th scope="row" class="govuk-table__header"><a class="govuk-link" href="{{ url.shortUrl}}">{{ url.alias }}</a></th>
-        <td class="govuk-table__cell"><a  class="govuk-link" href="{{ url.fullUrl }}">{{ url.fullUrl }}</a></td>
-          <td class="govuk-table__cell">
-            <form action="/delete/{{ url.alias }}" method="post" novalidate>
-            {{ govukButton({
-              text: "Delete", preventDoubleClick: true 
-            }) }}
-            </form>
-          </td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
+  {% if urls.totalItems > 0 %}
+    {% if urls.urls.length > 0 %}
+      <table class="govuk-table">
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            <th scope="col" class="govuk-table__header">Alias</th>
+            <th scope="col" class="govuk-table__header">Destination URL</th>
+            <th scope="col" class="govuk-table__header"></th>
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+        {% for url in urls.urls %}
+          <tr class="govuk-table__row">
+            <th scope="row" class="govuk-table__header"><a class="govuk-link" href="{{ url.shortUrl}}">{{ url.alias }}</a></th>
+            <td class="govuk-table__cell"><a  class="govuk-link" href="{{ url.fullUrl }}">{{ url.fullUrl }}</a></td>
+              <td class="govuk-table__cell">
+                <form action="/delete/{{ url.alias }}" method="post" novalidate>
+                {{ govukButton({
+                  text: "Delete", preventDoubleClick: true 
+                }) }}
+                </form>
+              </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+    {{ govukPagination(pagination) }}
 
   {% else %}
     <p class="govuk-body">No shortened urls yet</p>

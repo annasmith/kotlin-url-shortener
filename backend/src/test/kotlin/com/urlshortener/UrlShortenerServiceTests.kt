@@ -69,6 +69,36 @@ class UrlShortenerServiceTests {
     }
 
     @Test
+    fun getAll_ReturnsEmptyList() {
+        val allUrls = CompletableFuture.supplyAsync { service.getAll(BASE_URL, 1, 20) }.get()
+
+        assertEquals(allUrls.urls.size, 0)
+    }
+
+    @Test
+    fun getAll_ReturnsUrlList() {
+        val request = ShortenUrlRequest(fullUrl = "https://example.com/very/long/path", customAlias = "example")
+        service.shorten(request, BASE_URL)
+
+        val allUrls = CompletableFuture.supplyAsync { service.getAll(BASE_URL, 1, 20) }.get()
+        assertEquals(allUrls.urls.size, 1)
+        assertEquals(allUrls.pageSize, 20)
+    }
+
+    @Test
+    fun getAll_ReturnsUrlListWithLimit() {
+        service.shorten(ShortenUrlRequest(fullUrl = "https://example.com/very/long/path", customAlias = "example"), BASE_URL)
+        service.shorten(ShortenUrlRequest(fullUrl = "https://example.com/different/path", customAlias = "different"), BASE_URL)
+
+        val allUrls = CompletableFuture.supplyAsync { service.getAll(BASE_URL, 1, 20) }.get()
+        assertEquals(allUrls.urls.size, 2)
+
+        val limitUrls = CompletableFuture.supplyAsync { service.getAll(BASE_URL, 1, 1) }.get()
+        assertEquals(limitUrls.urls.size, 1)
+        assertEquals(limitUrls.pageSize, 1)
+    }
+
+    @Test
     fun deleteAlias_deletesAlias() {
         val request = ShortenUrlRequest(fullUrl = "https://example.com", customAlias = "example")
         service.shorten(request, BASE_URL)

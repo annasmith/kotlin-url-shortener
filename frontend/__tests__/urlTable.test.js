@@ -1,5 +1,6 @@
 const path = require('path');
 const nunjucks = require('nunjucks');
+const { totalmem } = require('os');
 
 const env = new nunjucks.Environment(
   new nunjucks.FileSystemLoader([
@@ -16,14 +17,17 @@ function renderUrlTable(urls) {
   );
 }
 
-const mockUrls = [
-  { alias: 'abc', fullUrl: 'https://example.com', shortUrl: 'http://localhost:8080/abc' },
-  { alias: 'def', fullUrl: 'https://another.com/path', shortUrl: 'http://localhost:8080/def' },
-];
+const mockUrls = {
+  totalItems: 2,
+  urls: [
+    { alias: 'abc', fullUrl: 'https://example.com', shortUrl: 'http://localhost:8080/abc' },
+    { alias: 'def', fullUrl: 'https://another.com/path', shortUrl: 'http://localhost:8080/def' },
+  ]
+};
 
 describe('urlTable', () => {
   it('shows empty state when there are no URLs', () => {
-    expect(renderUrlTable([])).toMatch(/no shortened urls yet/i);
+    expect(renderUrlTable({ totalItems: 0, urls: [] })).toMatch(/no shortened urls yet/i);
   });
 
   it('renders a row for each URL', () => {

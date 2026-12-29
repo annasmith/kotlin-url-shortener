@@ -3,6 +3,7 @@ package com.urlshortener.controller
 import com.urlshortener.model.ShortenUrlRequest
 import com.urlshortener.model.ShortenUrlResponse
 import com.urlshortener.model.UrlListItem
+import com.urlshortener.model.UrlPagedResponse
 import com.urlshortener.service.UrlShortenerService
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.validation.Valid
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import java.net.URI
 
@@ -30,9 +32,12 @@ class UrlsController(private val service: UrlShortenerService) {
     }
 
     @GetMapping("/urls")
-    fun getAll(requestContext: HttpServletRequest): List<UrlListItem> {
+    fun getAll(requestContext: HttpServletRequest,
+        @RequestParam page: Int = 1, 
+        @RequestParam size: Int = 20
+        ): ResponseEntity<UrlPagedResponse> {
         val baseUrl = getBaseUrl(requestContext)
-        return service.getAll(baseUrl)
+        return ResponseEntity.ok().body(service.getAll(baseUrl, page, size))
     }
 
     @GetMapping("/{alias}")

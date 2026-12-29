@@ -36,12 +36,12 @@
 
       <h2 class="govuk-heading-m">
         All shortened URLs
-        {% if urls.length > 0 %}
-          {{ govukTag({ text: urls.length, classes: "govuk-tag--blue" }) }}
+        {% if urls.totalItems > 0 %}
+          {{ govukTag({ text: urls.totalItems, classes: "govuk-tag--blue" }) }}
         {% endif %}
       </h2>
 
-      {{ urlTable(urls) }}
+      {{ urlTable(urls, pagination) }}
     </div>
   </div>
 {% endblock %}

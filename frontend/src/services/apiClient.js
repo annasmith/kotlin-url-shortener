@@ -33,8 +33,12 @@ const api = {
     }).then(handleResponse);
   },
 
-  listAll(forwarded) {
-    return fetch(`${API_BASE}/urls`, {
+  listAll(params, forwarded) {
+    const url = new URL("/urls", API_BASE);
+    if (params && params.page) url.searchParams.set('page', params.page);
+    if (params && params.size) url.searchParams.set('size', params.size);
+
+    return fetch(url.toString(), {
       headers: forwardedHeaders(forwarded),
     }).then(handleResponse);
   },
